@@ -1,0 +1,31 @@
+@page "/"
+<PageTitle>Events · EventEase</PageTitle>
+<small>YOUR WORKSPACE</small>
+<div class="row"><h1>Events</h1><button @onclick="Start">＋ New event</button></div>
+@if (draft != null) {
+    <Editor Item="draft" Commit="Create" Cancel="() => draft = null" />
+}
+<input type="search" placeholder="Search by event or venue" aria-label="Search events" @bind="query" @bind:event="oninput" />
+<div class="grid">
+@foreach (var item in Filtered) {
+    <EventCard @key="item.Id" Item="item" />
+}
+</div>
+@if (!Filtered.Any()) { <p>No matching events. Try another name or venue.</p> }
+@code {
+    string query = "";
+    Meetup? draft;
+    IEnumerable<Meetup> Filtered => Plan.Events.Where(e =>
+        e.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        e.Location.Contains(query, StringComparison.OrdinalIgnoreCase)).OrderBy(e => e.Date);
+    void Start() => draft = new() { Date = DateTime.Today.AddDays(1) };
+    async Task Create()
+    {
+        if (draft == null) return;
+        draft.Id = Plan.Events.Max(e => e.Id) + 1;
+        Plan.Events.Add(draft);
+        draft = null;
+        query = "";
+        await Plan.Save();
+    }
+}

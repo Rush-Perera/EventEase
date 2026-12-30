@@ -1,0 +1,8 @@
+@page "/attendance"
+<PageTitle>Attendance · EventEase</PageTitle>
+<small>GUEST LISTS</small>
+<h1>Attendance</h1>
+<p>Tick a guest’s name to check them in. Untick to undo.</p>
+@foreach (var item in Plan.Events.OrderBy(e => e.Date)) {
+    <Roster @key="item.Id" Item="item" />
+}

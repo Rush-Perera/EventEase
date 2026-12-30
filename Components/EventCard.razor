@@ -1,0 +1,25 @@
+<article>
+    <div class="poster p@(Item.Id % 3)"><span>@Item.Category</span><b>@Item.Date?.ToString("dd MMM")</b></div>
+    <section>
+    @if (copy is null) {
+        <small>@Item.Date?.ToString("dddd, MMMM d, yyyy")</small>
+        <h2><a href="events/@Item.Id">@Item.Name</a></h2>
+        <p>@Item.Location</p>
+        <p>@Item.Guests.Count registered</p>
+        <div class="row"><a class="btn" href="events/@Item.Id">View event →</a><button class="light" @onclick="() => copy = Item.Draft()">Edit</button></div>
+    } else {
+        <Editor Item="copy" Commit="Update" Cancel="() => copy = null" />
+    }
+    </section>
+</article>
+@code {
+    [Parameter, EditorRequired] public Meetup Item { get; set; } = default!;
+    Meetup? copy;
+    async Task Update()
+    {
+        if (copy == null) return;
+        (Item.Name, Item.Date, Item.Location) = (copy.Name, copy.Date, copy.Location);
+        copy = null;
+        await Plan.Save();
+    }
+}

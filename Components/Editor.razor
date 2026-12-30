@@ -1,0 +1,13 @@
+<EditForm Model="Item" OnValidSubmit="Commit">
+    <DataAnnotationsValidator />
+    <label>Event name<InputText @bind-Value="Item.Name" maxlength="70" /></label>
+    <label>Date<InputDate @bind-Value="Item.Date" /></label>
+    <label>Location<InputText @bind-Value="Item.Location" maxlength="90" /></label>
+    <ValidationSummary />
+    <button>Save event</button> <button type="button" class="light" @onclick="Cancel">Cancel</button>
+</EditForm>
+@code {
+    [Parameter, EditorRequired] public Meetup Item { get; set; } = default!;
+    [Parameter] public EventCallback Commit { get; set; }
+    [Parameter] public EventCallback Cancel { get; set; }
+}

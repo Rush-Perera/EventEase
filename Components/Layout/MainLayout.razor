@@ -1,0 +1,15 @@
+@inherits LayoutComponentBase
+<header><nav><a class="brand" href="/">◩ EventEase</a><NavLink href="/" Match="NavLinkMatch.All">Events</NavLink><NavLink href="attendance">Attendance</NavLink></nav></header>
+<main>
+@if (Plan.Temporary) { <p role="alert">Session storage is unavailable. Changes will be lost on refresh.</p> }
+@if (Plan.Ready) { @Body } else { <p>Opening your events…</p> }
+</main>
+<div id="blazor-error-ui">Connection error. <a href="">Reload</a></div>
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Plan.Load();
+        StateHasChanged();
+    }
+}
