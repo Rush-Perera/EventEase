@@ -1,0 +1,38 @@
+@page "/events/{Id:int}"
+@page "/events/{Id:int}/register"
+<PageTitle>Event details · EventEase</PageTitle>
+@if (Plan.Events.Find(e => e.Id == Id) is Meetup item) {
+    <a href="/">← All events</a>
+    <h1>@item.Name</h1>
+    <p>@item.Date?.ToString("D") · @item.Location</p>
+    <div class="split">
+        <article><section>
+        <h2>Register a guest</h2>
+        <EditForm Model="guest" OnValidSubmit="() => Register(item)">
+            <DataAnnotationsValidator />
+            <label>Full name<InputText @bind-Value="guest.Name" maxlength="60" /></label>
+            <label>Email address<InputText type="email" @bind-Value="guest.Email" maxlength="160" /></label>
+            <ValidationSummary />
+            <button>Register</button>
+            <p role="status">@notice</p>
+        </EditForm>
+        </section></article>
+        <Roster Item="item" />
+    </div>
+} else { <Missing /> }
+@code {
+    [Parameter] public int Id { get; set; }
+    Guest guest = new();
+    string notice = "";
+    protected override void OnParametersSet() { guest = new(); notice = ""; }
+    async Task Register(Meetup item)
+    {
+        if (!Plan.Register(item, guest)) {
+            notice = "Check the details. This email may already be registered for this event.";
+            return;
+        }
+        notice = $"{guest.Name} registered.";
+        guest = new();
+        await Plan.Save();
+    }
+}

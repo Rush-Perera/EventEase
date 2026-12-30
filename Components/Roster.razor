@@ -1,0 +1,11 @@
+<article><section>
+    <h2><a href="events/@Item.Id">@Item.Name</a></h2>
+    <p aria-live="polite">@Item.Guests.Count(g => g.Here) of @Item.Guests.Count checked in</p>
+    @foreach (var person in Item.Guests) {
+        <label class="guest" @key="person"><input type="checkbox" @bind="person.Here" @bind:after="Plan.Save" /> @person.Name · @person.Email</label>
+    }
+    <a class="link" href="events/@Item.Id/register">Register a guest →</a>
+</section></article>
+@code {
+    [Parameter, EditorRequired] public Meetup Item { get; set; } = default!;
+}
